@@ -14,7 +14,7 @@
       "Hard refusal policy on empty retrieval — the bot never falls back to general world knowledge, eliminating the entire class of 'confidently wrong' failures"
     ],
     "results": "Deployed on the flagship product of a publisher with 8M+ monthly readers. Answers are streamed as they are generated. Fully serverless on Cloud Run and Firestore. Live corpus indexing: newsroom publishes and the bot can answer within minutes.",
-    "retrospective": "The semantic chunking pass was implemented after the first quality complaints from the editorial team. In hindsight, investing in retrieval quality early would have saved roughly six weeks of prompt-engineering bandaids trying to compensate for noisy context. The mantra 'retrieval beats prompting' feels obvious now, but only after the fact. The second lesson is on cost observability: LLM token spend is non-trivial to forecast when traffic is bursty and questions vary wildly in retrieval depth.",
+    "retrospective": "The semantic chunking pass was implemented after the first quality complaints from the editorial team. In hindsight, investing in retrieval quality early would have saved a lot of prompt-engineering bandaids trying to compensate for noisy context. The mantra 'retrieval beats prompting' feels obvious now, but only after the fact. The second lesson is on cost observability: LLM token spend is non-trivial to forecast when traffic is bursty and questions vary wildly in retrieval depth.",
     "stack": [
       "Next.js",
       "TypeScript",
@@ -41,7 +41,7 @@
       "S3-based vector storage instead of dedicated vector DB to keep ops surface minimal and costs predictable",
       "Hybrid agent strategy (tool-use OR RAG, decided per query) instead of forcing all queries through retrieval"
     ],
-    "results": "Platform handles tens of thousands of articles per day across tenants. Agent responses arrive in seconds. Infrastructure fully reproducible via Terraform — new tenants can be provisioned without manual cloud configuration.",
+    "results": "Platform ingests news from many sources across tenants. Infrastructure fully reproducible via Terraform — new tenants can be provisioned without manual cloud configuration.",
     "retrospective": "The hybrid tool-use-or-RAG decision was the key architectural insight. Most news questions don't actually need semantic retrieval — they need structured filtering ('show me defense articles from last week'). Forcing everything through embeddings would have been slower, more expensive, and less accurate for the majority of queries.",
     "stack": [
       "Next.js",
@@ -67,7 +67,7 @@
       "Backend-only role — let the Flutter team own the mobile app, focus on the AI service",
       "Calendar sync handled client-side after extraction to avoid storing user data server-side"
     ],
-    "results": "Photo-to-calendar pipeline completing in seconds end-to-end. Privacy-by-design: no user data leaves the client's AWS perimeter at any point in the pipeline.",
+    "results": "Photo-to-calendar pipeline running end-to-end. Privacy-by-design: no user data leaves the client's AWS perimeter at any point in the pipeline.",
     "retrospective": "The interesting engineering wasn't the LLM call — it was the prompt engineering needed to handle document quality variance. Different document types have wildly different layouts, and a one-size-fits-all prompt produced noisy results. Per-type extraction templates moved accuracy from 'demo-grade' to 'product-grade'.",
     "stack": [
       "Python",
@@ -119,7 +119,7 @@
       "Integration with existing .NET stack via REST inference endpoint, no rewrites of upstream systems",
       "Retraining pipeline included from day one — model can be updated as data distribution evolves"
     ],
-    "results": "85% accuracy on personal data detection. 90% reduction in manual review time. Operators now focus only on high-confidence flagged notes, with full audit trail of model decisions.",
+    "results": "Deployed in the B2B platform to detect personal data in order notes. Operators now focus only on high-confidence flagged notes, with full audit trail of model decisions.",
     "retrospective": "Production ML in a regulated industry forces decisions you wouldn't make in a notebook. On-premise constraints ruled out half the obvious solutions. The discipline of integrating with an existing .NET stack, instead of reinventing the workflow, was what made this ship in real production.",
     "stack": [
       "PyTorch",
@@ -143,7 +143,7 @@
       "PostgreSQL partitioning for the largest fact tables to maintain query performance at scale",
       "Automated regression testing comparing query results between old and new systems before every release"
     ],
-    "results": "100% reduction in Oracle licensing costs. 20% average query performance improvement. ETL reliability went from ~85% to 99.5% success rate. Zero data loss during cutover. Full migration completed end-to-end across multiple months.",
+    "results": "No more Oracle licences. ETL rewritten on Airflow, with CI/CD. Full migration completed end-to-end across multiple months.",
     "retrospective": "The hardest part wasn't the SQL translation — it was managing the dozens of downstream consumers and coordinating their cutover without disrupting business operations. Building a comprehensive regression test suite before starting was the best decision; it gave confidence at every migration step.",
     "stack": [
       "PostgreSQL",
@@ -169,7 +169,7 @@
       "Python + scikit-learn for the detection pipeline, scheduled as part of the existing Airflow DAGs",
       "Drill-down to source records always available — finance team needs to verify before acting"
     ],
-    "results": "70% reduction in manual checking time. Finance team focuses only on flagged discrepancies. Identified systematic pricing errors that had been missed for months.",
+    "results": "Finance team focuses only on flagged discrepancies. Identified systematic pricing errors that had been missed for months.",
     "retrospective": "Over-engineering with deep learning would have been waste. The signal in invoice anomalies is often obvious once you have the right joined view — the engineering challenge was data integration, not modeling.",
     "stack": [
       "Python",
@@ -193,7 +193,7 @@
       "Operator override always available — model recommends, humans decide on edge cases",
       "Continuous A/B testing of model updates against the baseline rule-based system"
     ],
-    "results": "20% faster processing for critical orders. Operator workflow unchanged — the queue just orders itself smarter.",
+    "results": "Urgent orders are ranked first. Operator workflow unchanged — the queue just orders itself smarter.",
     "retrospective": "The technical work was straightforward — the engineering value was integrating ML inference into an existing .NET production system without disrupting operator workflows. The key was treating the model as a service the existing system consumed, not as a rewrite of how the platform works.",
     "stack": [
       "scikit-learn",
@@ -215,7 +215,7 @@
       "Phoenix by Arize for real-time observability of retrieval and LLM traces — invaluable for debugging",
       "AWS EC2 with Docker over serverless for predictable costs at sustained traffic levels"
     ],
-    "results": "Reduced average response time from 48h to under 30 seconds. Deflected 60%+ of tier-1 support tickets. Customer satisfaction score increased significantly. Support team refocused on complex cases.",
+    "results": "The chatbot answers from company documentation and opens a Salesforce ticket when it cannot help, so the support team can focus on complex cases.",
     "retrospective": "The biggest challenge was ingestion quality — raw PDFs had inconsistent formatting. A custom pre-processing pipeline with OCR and section detection was key. If I were to redo this, I'd invest earlier in structured data extraction rather than raw text chunking.",
     "stack": [
       "Python",

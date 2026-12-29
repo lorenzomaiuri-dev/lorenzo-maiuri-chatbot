@@ -20,9 +20,9 @@
     "period": "2022 — 2025",
     "type": "past",
     "description": [
-      "Led software development for web and mobile platforms used by millions of users",
-      "Developed and deployed a BERT-based NLP model for GDPR compliance: 85% accuracy, 90% reduction in manual review time",
-      "Led the migration of the data warehouse from Oracle to PostgreSQL with full ETL rewrite on Apache Airflow: 100% cost reduction, 20% query performance improvement",
+      "Led software development for B2B web and mobile platforms",
+      "Developed and deployed a BERT-based NLP model for GDPR compliance, detecting personal data in order notes",
+      "Led the migration of the data warehouse from Oracle to PostgreSQL with full ETL rewrite on Apache Airflow",
       "Built ML-based prioritization and anomaly detection systems integrated into B2B platforms",
       "Implemented CI/CD pipelines, automated testing (Playwright), and observability (Grafana, OpenTelemetry)",
       "Migrated Xamarin Forms mobile app to .NET MAUI, established Git-based version control across teams"

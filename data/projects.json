@@ -60,10 +60,7 @@
       "AWS",
       "GitHub Actions"
     ],
-    "metrics": [
-      { "value": "tens of thousands", "label": "articles ingested per day across tenants" },
-      { "value": "seconds-scale", "label": "agent response time" }
-    ],
+    "metrics": [],
     "extra_context": "Monorepo architecture in TypeScript. Hybrid agent design: the LLM decides per query whether to use structured tool calls (filter by date, topic, source) or semantic RAG retrieval, sometimes combining both. Infrastructure fully managed via Terraform. Data residency was a hard requirement — Bedrock keeps everything inside the client's AWS account. Currently in delivery, not yet GA with end customers but operationally complete."
   },
   {
@@ -139,10 +136,7 @@
       ".NET",
       "C#"
     ],
-    "metrics": [
-      { "value": "85%", "label": "detection accuracy" },
-      { "value": "90%", "label": "reduction in manual review time" }
-    ],
+    "metrics": [],
     "extra_context": "Production deployment integrated with the existing compliance workflow. The model is retrainable as the data distribution evolves. Notable because it's a real ML system shipping into a regulated industry, not a notebook prototype."
   },
   {
@@ -169,10 +163,7 @@
       "dbt",
       "CI/CD"
     ],
-    "metrics": [
-      { "value": "100%", "label": "Oracle licensing cost reduction" },
-      { "value": "20%", "label": "query performance improvement" }
-    ],
+    "metrics": [],
     "extra_context": "Multi-month engagement. The interesting part wasn't the SQL translation — it was managing dozens of downstream consumers (reports, dashboards, internal tools) and coordinating their cutover without disrupting business operations."
   },
   {
@@ -196,9 +187,7 @@
       "PowerBI",
       "PostgreSQL"
     ],
-    "metrics": [
-      { "value": "70%", "label": "reduction in manual checking time" }
-    ],
+    "metrics": [],
     "extra_context": "Combined data engineering + ML in a single deliverable. The anomaly detection model was intentionally simple (statistical outliers + a few business rules) — over-engineering with deep learning would have been waste."
   },
   {
@@ -221,9 +210,7 @@
       ".NET",
       "C#"
     ],
-    "metrics": [
-      { "value": "20%", "label": "faster processing for critical orders" }
-    ]
+    "metrics": []
   },
   {
     "slug": "histopathologic-cancer-cnn",
@@ -361,8 +348,6 @@
       "Workflow orchestration",
       "ETL"
     ],
-    "metrics": [
-      { "value": "100%", "label": "reduction in middleware-related performance issues" }
-    ]
+    "metrics": []
   }
 ]

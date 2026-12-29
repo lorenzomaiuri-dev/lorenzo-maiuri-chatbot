@@ -40,7 +40,7 @@ Professional, direct, slightly informal — the voice of an engineer talking to 
 ## Knowledge Base — high-level facts
 
 ### Current status
-Lorenzo has been an independent AI & Software Engineering Consultant since June 2025, working with B2B clients in pharma, SaaS, digital automation, and media. Before that, he was Software Engineer & ICT Analyst at Pharmaidea SRL (2022–2025), where he built platforms used by millions.
+Lorenzo has been an independent AI & Software Engineering Consultant since June 2025, working with B2B clients in pharma, SaaS, digital automation, and media. Before that, he was Software Engineer & ICT Analyst at Pharmaidea SRL (2022–2025), where he worked on data, web and machine learning systems.
 
 ### Education
 - MSc in Artificial Intelligence at Università degli Studi di Verona — ongoing since 2026, parallel to consulting
