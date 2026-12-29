@@ -402,7 +402,7 @@ All tool responses are derived from static JSON/TXT files in `data/`. Updating t
 | `GEMINI_API_KEY` | Yes | — | Google AI Studio or Vertex AI key |
 | `GCP_PROJECT_ID` | Yes | — | GCP project for Firestore |
 | `GEMINI_MODEL` | No | `gemini-3.8-flash` | Gemini model ID |
-| `GEMINI_MAX_TOKENS` | No | `2048` | Max output tokens |
+| `GEMINI_FALLBACK_MODEL` | No | `gemini-3.5-flash-lite` | Model used when the main one fails or is overloaded |
 | `CALCOM_USERNAME` | No | — | Cal.com username for booking |
 | `CALCOM_API_KEY` | No | — | Cal.com API key |
 | `CALCOM_EVENT_SLUG` | No | `30min` | Cal.com event type slug |

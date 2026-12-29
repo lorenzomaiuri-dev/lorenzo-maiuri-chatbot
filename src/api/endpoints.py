@@ -6,6 +6,7 @@ from typing import AsyncGenerator
 from fastapi import APIRouter, Depends, HTTPException, Request
 from fastapi.responses import StreamingResponse
 
+from src.core.config import Config
 from src.core.database import get_firestore_db
 from src.core.models import (
     ActionData,
@@ -19,6 +20,7 @@ from src.core.security import rate_limited_api_key, validate_api_key
 from src.core.services import ChatbotService
 
 logger = logging.getLogger(__name__)
+config = Config()
 
 v1_router = APIRouter()
 v2_router = APIRouter()
@@ -138,119 +140,134 @@ async def stream_chat_v2(request_data: ChatStreamRequest, request: Request):
     async def event_generator() -> AsyncGenerator[str, None]:
         yield _sse("meta", {"chatId": chat_id, "agent": "router_agent"})
 
-        agent_workflow = get_main_agent_workflow()
-        handler = agent_workflow.run(user_msg=request_data.message, chat_history=llm_history)
-
         response_parts: list[str] = []
         current_agent: str = "router_agent"
-        step_buffer: str = ""  # LLM output for current step (Answer: detection)
-        in_answer_mode: bool = False
-        answer_buffer: str = ""  # Text accumulated after Answer: (loop detection)
-        answer_complete: bool = False  # True once the first answer ends
+        sent: list[dict] = []  # Citations and actions, not to repeat them with the second model
 
-        try:
-            async for event in handler.stream_events():
-                # ── detect agent change (handoff) ──────────────────────────
-                event_agent = getattr(event, "current_agent_name", None)
-                if event_agent and event_agent != current_agent:
-                    yield _sse("handoff", {"from": current_agent, "to": event_agent})
-                    current_agent = event_agent
-                    step_buffer = ""
-                    in_answer_mode = False
-                    answer_buffer = ""
-                    answer_complete = False
+        for model in (config.gemini_model, config.gemini_fallback_model):
+            yield _sse("thinking", {"agent": "router_agent", "step": "choosing who answers"})
+            agent_workflow = get_main_agent_workflow(model)
+            handler = agent_workflow.run(user_msg=request_data.message, chat_history=llm_history)
 
-                # ── streaming token ────────────────────────────────────────
-                delta = getattr(event, "delta", None)
-                if isinstance(delta, str) and delta:
-                    if current_agent == "router_agent":
+            current_agent = "router_agent"
+            step_buffer: str = ""  # LLM output for current step (Answer: detection)
+            in_answer_mode: bool = False
+            answer_buffer: str = ""  # Text accumulated after Answer: (loop detection)
+            answer_complete: bool = False  # True once the first answer ends
+
+            try:
+                async for event in handler.stream_events():
+                    # ── detect agent change (handoff) ──────────────────────────
+                    event_agent = getattr(event, "current_agent_name", None)
+                    if event_agent and event_agent != current_agent:
+                        yield _sse("handoff", {"from": current_agent, "to": event_agent})
+                        current_agent = event_agent
+                        step_buffer = ""
+                        in_answer_mode = False
+                        answer_buffer = ""
+                        answer_complete = False
+
+                    # ── streaming token ────────────────────────────────────────
+                    delta = getattr(event, "delta", None)
+                    if isinstance(delta, str) and delta:
+                        if current_agent == "router_agent":
+                            continue
+
+                        if answer_complete:
+                            continue  # Suppress post-answer looping
+
+                        if in_answer_mode:
+                            # Check if a new ReAct reasoning cycle is starting
+                            candidate = answer_buffer + delta
+                            cut = -1
+                            for stop in ("\nThought:", "\nAction:"):
+                                pos = candidate.find(
+                                    stop, max(0, len(answer_buffer) - len(stop) + 1)
+                                )
+                                if pos >= 0 and (cut < 0 or pos < cut):
+                                    cut = pos
+                            if cut >= 0:
+                                safe = candidate[len(answer_buffer) : cut]
+                                if safe:
+                                    response_parts.append(safe)
+                                    yield _sse("token", {"text": safe})
+                                answer_complete = True
+                            else:
+                                answer_buffer += delta
+                                response_parts.append(delta)
+                                yield _sse("token", {"text": delta})
+                        else:
+                            step_buffer += delta
+                            if "Answer:" in step_buffer:
+                                in_answer_mode = True
+                                tail = step_buffer[step_buffer.index("Answer:") + len("Answer:") :]
+                                tail = tail.lstrip("\n ")
+                                if tail:
+                                    answer_buffer = tail
+                                    response_parts.append(tail)
+                                    yield _sse("token", {"text": tail})
                         continue
 
-                    if answer_complete:
-                        continue  # Suppress post-answer looping
+                    # ── tool call (list of ToolSelection) ──────────────────────
+                    tool_calls = getattr(event, "tool_calls", None)
+                    if tool_calls and not delta:
+                        step_buffer = ""
+                        in_answer_mode = False
+                        answer_buffer = ""
+                        answer_complete = False
+                        for tc in tool_calls:
+                            name = getattr(tc, "tool_name", str(tc))
+                            if name == "handoff":
+                                # Agent transition already emitted as handoff SSE above
+                                continue
+                            kwargs = getattr(tc, "tool_kwargs", {})
+                            yield _sse(
+                                "thinking", {"agent": current_agent, "step": f"calling {name}"}
+                            )
+                            yield _sse("tool_call", {"tool": name, "input": kwargs})
+                        continue
 
-                    if in_answer_mode:
-                        # Check if a new ReAct reasoning cycle is starting
-                        candidate = answer_buffer + delta
-                        cut = -1
-                        for stop in ("\nThought:", "\nAction:"):
-                            pos = candidate.find(stop, max(0, len(answer_buffer) - len(stop) + 1))
-                            if pos >= 0 and (cut < 0 or pos < cut):
-                                cut = pos
-                        if cut >= 0:
-                            safe = candidate[len(answer_buffer) : cut]
-                            if safe:
-                                response_parts.append(safe)
-                                yield _sse("token", {"text": safe})
-                            answer_complete = True
-                        else:
-                            answer_buffer += delta
-                            response_parts.append(delta)
-                            yield _sse("token", {"text": delta})
-                    else:
-                        step_buffer += delta
-                        if "Answer:" in step_buffer:
-                            in_answer_mode = True
-                            tail = step_buffer[step_buffer.index("Answer:") + len("Answer:") :]
-                            tail = tail.lstrip("\n ")
-                            if tail:
-                                answer_buffer = tail
-                                response_parts.append(tail)
-                                yield _sse("token", {"text": tail})
-                    continue
+                    # ── tool result ────────────────────────────────────────────
+                    tool_output = getattr(event, "tool_output", None)
+                    if tool_output is not None:
+                        step_buffer = ""
+                        in_answer_mode = False
+                        answer_buffer = ""
+                        answer_complete = False
+                        tool_call_obj = getattr(event, "tool_call", None)
+                        tool_name = getattr(tool_call_obj, "tool_name", "unknown")
 
-                # ── tool call (list of ToolSelection) ──────────────────────
-                tool_calls = getattr(event, "tool_calls", None)
-                if tool_calls and not delta:
-                    step_buffer = ""
-                    in_answer_mode = False
-                    answer_buffer = ""
-                    answer_complete = False
-                    for tc in tool_calls:
-                        name = getattr(tc, "tool_name", str(tc))
-                        if name == "handoff":
-                            # Agent transition already emitted as handoff SSE above
-                            continue
-                        kwargs = getattr(tc, "tool_kwargs", {})
-                        yield _sse("thinking", {"agent": current_agent, "step": f"calling {name}"})
-                        yield _sse("tool_call", {"tool": name, "input": kwargs})
-                    continue
+                        # Extract citations and actions embedded in the tool output
+                        try:
+                            raw = getattr(tool_output, "content", tool_output)
+                            output_data = json.loads(raw) if isinstance(raw, str) else raw
+                            if isinstance(output_data, dict):
+                                for citation in output_data.get("_citations", []):
+                                    if citation not in sent:
+                                        sent.append(citation)
+                                        yield _sse("citation", citation)
+                                action = output_data.get("_action")
+                                if action and action not in sent:
+                                    sent.append(action)
+                                    yield _sse("action", action)
+                        except Exception:
+                            pass
 
-                # ── tool result ────────────────────────────────────────────
-                tool_output = getattr(event, "tool_output", None)
-                if tool_output is not None:
-                    step_buffer = ""
-                    in_answer_mode = False
-                    answer_buffer = ""
-                    answer_complete = False
-                    tool_call_obj = getattr(event, "tool_call", None)
-                    tool_name = getattr(tool_call_obj, "tool_name", "unknown")
+                        yield _sse("tool_result", {"tool": tool_name, "result_summary": "done"})
 
-                    # Extract citations and actions embedded in the tool output
-                    try:
-                        raw = getattr(tool_output, "content", tool_output)
-                        output_data = json.loads(raw) if isinstance(raw, str) else raw
-                        if isinstance(output_data, dict):
-                            for citation in output_data.get("_citations", []):
-                                yield _sse("citation", citation)
-                            action = output_data.get("_action")
-                            if action:
-                                yield _sse("action", action)
-                    except Exception:
-                        pass
+                # Workflow errors are only raised here, not by stream_events()
+                result = await handler
+                if not response_parts:
+                    answer = (getattr(result.response, "content", None) or "").strip()
+                    if answer:
+                        response_parts.append(answer)
+                        yield _sse("token", {"text": answer})
 
-                    yield _sse("tool_result", {"tool": tool_name, "result_summary": "done"})
+            except Exception as e:
+                logger.error(f"Streaming error for {chat_id} with {model}: {e}", exc_info=True)
 
-            # Workflow errors are only raised here, not by stream_events()
-            result = await handler
-            if not response_parts:
-                answer = (getattr(result.response, "content", None) or "").strip()
-                if answer:
-                    response_parts.append(answer)
-                    yield _sse("token", {"text": answer})
-
-        except Exception as e:
-            logger.error(f"Streaming error for {chat_id}: {e}", exc_info=True)
+            if response_parts:
+                break
 
         final_text = "".join(response_parts)
         if not final_text:
