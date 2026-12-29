@@ -241,6 +241,14 @@ async def stream_chat_v2(request_data: ChatStreamRequest, request: Request):
 
                     yield _sse("tool_result", {"tool": tool_name, "result_summary": "done"})
 
+            # Workflow errors are only raised here, not by stream_events()
+            result = await handler
+            if not response_parts:
+                answer = (getattr(result.response, "content", None) or "").strip()
+                if answer:
+                    response_parts.append(answer)
+                    yield _sse("token", {"text": answer})
+
         except Exception as e:
             logger.error(f"Streaming error for {chat_id}: {e}", exc_info=True)
 
