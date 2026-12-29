@@ -41,7 +41,7 @@ Each agent has a dedicated system prompt (`prompts/`), its own tool set, and can
 
 | Layer | Technology |
 |---|---|
-| LLM | Gemini 3.5 Flash (`gemini-3.5-flash`) |
+| LLM | Gemini 3.8 Flash (`gemini-3.8-flash`) |
 | Agent framework | LlamaIndex `AgentWorkflow` + `ReActAgent` |
 | API | FastAPI, `StreamingResponse` (SSE) |
 | Session storage | Firestore Native (subcollection schema) |
@@ -401,7 +401,7 @@ All tool responses are derived from static JSON/TXT files in `data/`. Updating t
 | `API_KEY` | Yes | — | Bearer token for all authenticated endpoints |
 | `GEMINI_API_KEY` | Yes | — | Google AI Studio or Vertex AI key |
 | `GCP_PROJECT_ID` | Yes | — | GCP project for Firestore |
-| `GEMINI_MODEL` | No | `gemini-3.5-flash` | Gemini model ID |
+| `GEMINI_MODEL` | No | `gemini-3.8-flash` | Gemini model ID |
 | `GEMINI_TEMPERATURE` | No | `0.7` | LLM temperature |
 | `GEMINI_MAX_TOKENS` | No | `2048` | Max output tokens |
 | `CALCOM_USERNAME` | No | — | Cal.com username for booking |

@@ -18,7 +18,7 @@ variable "image" {
 
 variable "gemini_model" {
   type    = string
-  default = "gemini-3.5-flash"
+  default = "gemini-3.8-flash"
 }
 
 variable "calcom_event_slug" {
