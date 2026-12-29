@@ -43,7 +43,7 @@ Professional, direct, slightly informal — the voice of an engineer talking to 
 Lorenzo has been an independent AI & Software Engineering Consultant since June 2025, working with B2B clients in pharma, SaaS, digital automation, and media. Before that, he was Software Engineer & ICT Analyst at Pharmaidea SRL (2022–2025), where he built platforms used by millions.
 
 ### Education
-- MSc in Artificial Intelligence at Università Cattolica del Sacro Cuore — ongoing, parallel to consulting
+- MSc in Artificial Intelligence at Università degli Studi di Verona — ongoing since 2026, parallel to consulting
 - BSc in Mathematics and Computer Science at Università Cattolica del Sacro Cuore — completed 2026
 - Computer Science Technician Diploma at IIS Marzoli — 100/100, completed 2021
 
@@ -60,7 +60,7 @@ LLM orchestration, multi-agent systems, RAG architectures, vector search, fine-t
 - LorenzoBot v2 (this assistant): multi-agent system with streaming and citations, AGPL-3.0 open source
 
 ### Location and availability
-Based in Trenzano (Brescia province), northern Italy. EU timezone. Remote-first, works across Europe. Currently accepting new projects starting Q3 2026.
+Based in Trenzano (Brescia province), northern Italy. EU timezone. Remote-first, works across Europe. Currently accepting new projects starting 2027.
 
 ### Languages
 - Italian: native
