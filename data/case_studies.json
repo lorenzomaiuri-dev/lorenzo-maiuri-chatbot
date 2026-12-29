@@ -13,7 +13,7 @@
       "Streaming SSE responses by default — first-token latency matters more than total latency for perceived speed",
       "Hard refusal policy on empty retrieval — the bot never falls back to general world knowledge, eliminating the entire class of 'confidently wrong' failures"
     ],
-    "results": "Deployed across the publisher's flagship product reaching 8M+ monthly readers. End-to-end response time under 3 seconds including retrieval, generation, and streaming. 99.9% uptime SLA maintained with no rollback events since go-live. Live corpus indexing: newsroom publishes and the bot can answer within minutes.",
+    "results": "Deployed on the flagship product of a publisher with 8M+ monthly readers. Answers are streamed as they are generated. Fully serverless on Cloud Run and Firestore. Live corpus indexing: newsroom publishes and the bot can answer within minutes.",
     "retrospective": "The semantic chunking pass was implemented after the first quality complaints from the editorial team. In hindsight, investing in retrieval quality early would have saved roughly six weeks of prompt-engineering bandaids trying to compensate for noisy context. The mantra 'retrieval beats prompting' feels obvious now, but only after the fact. The second lesson is on cost observability: LLM token spend is non-trivial to forecast when traffic is bursty and questions vary wildly in retrieval depth.",
     "stack": [
       "Next.js",

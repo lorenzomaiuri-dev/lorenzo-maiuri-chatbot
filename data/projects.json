@@ -28,9 +28,9 @@
       "OpenTelemetry"
     ],
     "metrics": [
-      { "value": "8M+", "label": "monthly readers reached" },
-      { "value": "<3s", "label": "end-to-end response time" },
-      { "value": "99.9%", "label": "uptime SLA" }
+      { "value": "8M+", "label": "monthly readers of the publisher" },
+      { "value": "cited", "label": "answers grounded in the archive" },
+      { "value": "GCP", "label": "serverless on Cloud Run" }
     ],
     "case_study_url": "https://lorenzomaiuri.dev/work/news-chatbot",
     "extra_context": "Built end-to-end as the lead engineer. The hardest part was retrieval quality: the system was rewritten to use semantic chunking by editorial unit (lede, body sections, pull quotes) instead of fixed token windows, which improved grounding significantly. Hard refusal policy on empty retrieval — the bot won't fall back to general world knowledge. Streaming responses via SSE. Architecture is intentionally GCP-native (Cloud Run + Firestore + Gemini) to keep the operational surface simple."
@@ -45,7 +45,7 @@
     "status": "delivered",
     "featured": false,
     "visibility": "promote",
-    "year": "2026",
+    "year": "2025",
     "role": "lead engineer",
     "summary": "Multi-tenant SaaS that ingests news from arbitrary RSS and JSON feeds, enriches them with topic extraction and metadata, and exposes a conversational layer that dynamically chooses between tool-use and RAG.",
     "description": "The platform pulls news feeds from clients' configured sources, runs enrichment (topic classification, entity extraction, metadata), stores articles and vector embeddings on S3, and exposes them through an agent that intelligently picks the right retrieval strategy per question. Supports multiple LLM providers but defaults to Bedrock so client data stays within AWS.",
@@ -76,7 +76,7 @@
     "status": "delivered",
     "featured": false,
     "visibility": "promote",
-    "year": "2026",
+    "year": "2025",
     "role": "lead engineer",
     "summary": "Backend AI service for a Flutter mobile app that extracts expiration dates from photos of documents (receipts, medical prescriptions, ID cards), categorizes them, and syncs the result to the user's calendar.",
     "description": "Vision LLM pipeline that takes a user photo, identifies the document type, extracts the relevant expiration date and metadata, and pushes it back to the mobile client which writes it into the device calendar. Privacy-first design — all inference happens within AWS via Bedrock, no data leaves the client's perimeter.",
@@ -100,7 +100,7 @@
     "status": "live",
     "featured": false,
     "visibility": "promote",
-    "year": "2026",
+    "year": "2025",
     "role": "solo",
     "summary": "Cloud-native AI assistant integrated into lorenzomaiuri.dev. Provides accurate, context-aware information about Lorenzo's work, stack, and availability using multi-agent reasoning, persistent memory, and Gemini orchestration.",
     "description": "The chatbot you're talking to right now. Multi-agent system: a router classifies the intent, then dispatches to one of four specialists (project agent, technical agent, availability agent, contact agent). Streaming SSE responses, structured citations that link to relevant pages of this site, and action triggers that can open the contact modal or navigate to a specific case study.",

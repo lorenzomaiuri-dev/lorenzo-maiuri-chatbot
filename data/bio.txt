@@ -1,6 +1,6 @@
 Lorenzo Maiuri is an independent AI engineer and software consultant based in northern Italy, working with startups and B2B companies across Europe.
 
-He builds production-grade AI systems — agentic platforms, conversational interfaces, NLP classifiers, and intelligent automation — that actually run in production, not just in demos. His work has powered platforms reaching 8M+ users, from cloud-native chatbots for major Italian media outlets to multi-tenant RAG SaaS and document AI for mobile apps.
+He builds production-grade AI systems — agentic platforms, conversational interfaces, NLP classifiers, and intelligent automation — that actually run in production, not just in demos. His clients include a publisher with 8M+ monthly readers. His work ranges from cloud-native chatbots for major Italian media outlets to multi-tenant RAG SaaS and document AI for mobile apps.
 
 He started writing code at 15, graduated with full marks from a computer science technical school, and spent three years as Software Engineer & ICT Analyst at Pharmaidea, building platforms used by millions before going independent in 2025 to focus entirely on AI consulting. He's also completing an MSc in Artificial Intelligence in parallel with consulting work.
 
