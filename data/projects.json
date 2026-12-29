@@ -33,6 +33,7 @@
       "Mimir"
     ],
     "metrics": [],
+    "case_study_url": "https://lorenzomaiuri.dev/work/newspaper-platform",
     "extra_context": "The same product is installed in different customers' cloud accounts, so the infrastructure is generic and cloud independent. Client names are confidential: never name or guess them. It is not an AI project."
   },
   {

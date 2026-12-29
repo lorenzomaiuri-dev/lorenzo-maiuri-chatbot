@@ -1,5 +1,22 @@
 [
   {
+    "slug": "newspaper-platform",
+    "title": "Digital newspaper platform",
+    "visibility": "promote",
+    "has_public_page": true,
+    "public_url": "https://lorenzomaiuri.dev/work/newspaper-platform",
+    "challenge": "Many readers want to browse a newspaper edition as printed, but on a screen a page is just a picture: the text is small and nothing tells the software where each article is. The platform also had to be a product to sell to several publishers, each with its own AWS or GCP account. Some of them reach more than 8 million readers a month.",
+    "approach": "The Python backend processes the pages of each edition and works out the area of each article. The web and mobile apps use those areas so readers can tap an article and open it. Everything runs on Kubernetes inside the publisher's own cloud account, with PostgreSQL, Elasticsearch, Ory Hydra for login and Traefik for traffic. Lorenzo built the shared infrastructure, the processing backend and the first version of the web app, later taken over by a dedicated web developer.",
+    "decisions": [
+      "Kubernetes instead of each cloud's own services, so the application is the same on AWS and GCP",
+      "One generic product described with Terraform and Helm: a new customer is a new installation, not a new codebase",
+      "Argo CD for releases, Argo Workflows and Events for jobs",
+      "OpenTelemetry in every installation, with Mimir in place of Prometheus for metrics"
+    ],
+    "results": "Built for one publisher and already being sold to others. Runs in customers' AWS and GCP accounts. Development continues and Lorenzo still works on it.",
+    "stack": ["Python", "React", "Kubernetes", "Argo CD", "Argo Workflows", "Argo Events", "Terraform", "Helm", "PostgreSQL", "Elasticsearch", "Ory Hydra", "Traefik", "OpenTelemetry", "Mimir"]
+  },
+  {
     "slug": "news-chatbot",
     "title": "Cloud-native news chatbot",
     "visibility": "promote",
