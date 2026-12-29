@@ -74,7 +74,7 @@ def get_project_details(slug: str) -> dict:
 def get_case_study(slug: str) -> dict:
     """
     Returns the structured case study for a project: challenge, approach, decisions, results, retrospective.
-    Available for: 'ai-customer-support-chatbot', 'data-warehouse-modernization', 'gentleman-closet'.
+    Use search_projects first if you don't know the slug.
     """
     case_studies = _read_data_file("case_studies.json", is_json=True)
     if not isinstance(case_studies, list):
@@ -83,7 +83,7 @@ def get_case_study(slug: str) -> dict:
     study = next((c for c in case_studies if c.get("slug") == slug), None)
     if not study:
         return {
-            "error": f"No case study found for '{slug}'. Available slugs: ai-customer-support-chatbot, data-warehouse-modernization, gentleman-closet."
+            "error": f"No case study found for '{slug}'. Available slugs: {', '.join(c['slug'] for c in case_studies)}."
         }
 
     citations = [{"kind": "case-study", "slug": slug, "label": study["title"]}]
@@ -125,7 +125,7 @@ async def search_case_study_content(query: str) -> dict:
         logger.warning("search_case_study_content: Firestore vector index not ready")
         return {
             "message": "Semantic search index not ready. Use get_case_study with a specific slug.",
-            "fallback": "Available slugs: ai-customer-support-chatbot, data-warehouse-modernization, gentleman-closet",
+            "fallback": "Use search_projects to find the slug.",
         }
     except Exception as e:
         logger.error("search_case_study_content error: %s", e)
@@ -189,10 +189,15 @@ def get_stack_info(tech: str) -> dict:
     found_in = []
 
     for category, items in skills.items():
-        if isinstance(items, list):
-            matches = [item for item in items if tech_lower in item.lower()]
+        # Categories are either a flat list or grouped by level ({"core": [...], "familiar": [...]})
+        levels = items if isinstance(items, dict) else {None: items}
+        for level, entries in levels.items():
+            matches = [entry for entry in entries if tech_lower in entry.lower()]
             if matches:
-                found_in.append({"category": category, "entries": matches})
+                match = {"category": category, "entries": matches}
+                if level:
+                    match["level"] = level
+                found_in.append(match)
 
     if not found_in:
         return {
