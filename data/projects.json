@@ -1,5 +1,42 @@
 [
   {
+    "slug": "newspaper-platform",
+    "title": "Digital newspaper platform",
+    "client": "newspaper publishers",
+    "client_anonymized": true,
+    "type": "client",
+    "category": "platform",
+    "status": "active",
+    "featured": true,
+    "visibility": "promote",
+    "year": "2025",
+    "role": "platform and backend engineer",
+    "duration": "ongoing",
+    "summary": "Web and mobile platform where readers browse a newspaper page by page and tap an article to open it. Each publisher runs it in their own AWS or GCP account.",
+    "description": "Lorenzo built the shared infrastructure (Kubernetes, Argo CD, Workflows and Events, Terraform, Helm), the Python backend that processes newspaper pages and maps the articles on them, and the first version of the React web app, later handed over to a dedicated web developer.",
+    "technologies": [
+      "Python",
+      "React",
+      "Kubernetes",
+      "Argo CD",
+      "Argo Workflows",
+      "Argo Events",
+      "Terraform",
+      "Helm",
+      "AWS",
+      "GCP",
+      "PostgreSQL",
+      "Elasticsearch",
+      "Traefik",
+      "Ory Hydra",
+      "OpenTelemetry",
+      "Mimir"
+    ],
+    "metrics": [],
+    "case_study_url": "https://lorenzomaiuri.dev/work/newspaper-platform",
+    "extra_context": "The same product is installed in different customers' cloud accounts, so the infrastructure is generic and cloud independent. Client names are confidential: never name or guess them. It is not an AI project."
+  },
+  {
     "slug": "news-chatbot",
     "title": "Cloud-native news chatbot",
     "client": "major IT news outlet",
@@ -28,9 +65,9 @@
       "OpenTelemetry"
     ],
     "metrics": [
-      { "value": "8M+", "label": "monthly readers reached" },
-      { "value": "<3s", "label": "end-to-end response time" },
-      { "value": "99.9%", "label": "uptime SLA" }
+      { "value": "8M+", "label": "monthly readers of the publisher" },
+      { "value": "cited", "label": "answers grounded in the archive" },
+      { "value": "GCP", "label": "serverless on Cloud Run" }
     ],
     "case_study_url": "https://lorenzomaiuri.dev/work/news-chatbot",
     "extra_context": "Built end-to-end as the lead engineer. The hardest part was retrieval quality: the system was rewritten to use semantic chunking by editorial unit (lede, body sections, pull quotes) instead of fixed token windows, which improved grounding significantly. Hard refusal policy on empty retrieval — the bot won't fall back to general world knowledge. Streaming responses via SSE. Architecture is intentionally GCP-native (Cloud Run + Firestore + Gemini) to keep the operational surface simple."
@@ -45,7 +82,7 @@
     "status": "delivered",
     "featured": false,
     "visibility": "promote",
-    "year": "2026",
+    "year": "2025",
     "role": "lead engineer",
     "summary": "Multi-tenant SaaS that ingests news from arbitrary RSS and JSON feeds, enriches them with topic extraction and metadata, and exposes a conversational layer that dynamically chooses between tool-use and RAG.",
     "description": "The platform pulls news feeds from clients' configured sources, runs enrichment (topic classification, entity extraction, metadata), stores articles and vector embeddings on S3, and exposes them through an agent that intelligently picks the right retrieval strategy per question. Supports multiple LLM providers but defaults to Bedrock so client data stays within AWS.",
@@ -60,10 +97,7 @@
       "AWS",
       "GitHub Actions"
     ],
-    "metrics": [
-      { "value": "tens of thousands", "label": "articles ingested per day across tenants" },
-      { "value": "seconds-scale", "label": "agent response time" }
-    ],
+    "metrics": [],
     "extra_context": "Monorepo architecture in TypeScript. Hybrid agent design: the LLM decides per query whether to use structured tool calls (filter by date, topic, source) or semantic RAG retrieval, sometimes combining both. Infrastructure fully managed via Terraform. Data residency was a hard requirement — Bedrock keeps everything inside the client's AWS account. Currently in delivery, not yet GA with end customers but operationally complete."
   },
   {
@@ -76,7 +110,7 @@
     "status": "delivered",
     "featured": false,
     "visibility": "promote",
-    "year": "2026",
+    "year": "2025",
     "role": "lead engineer",
     "summary": "Backend AI service for a Flutter mobile app that extracts expiration dates from photos of documents (receipts, medical prescriptions, ID cards), categorizes them, and syncs the result to the user's calendar.",
     "description": "Vision LLM pipeline that takes a user photo, identifies the document type, extracts the relevant expiration date and metadata, and pushes it back to the mobile client which writes it into the device calendar. Privacy-first design — all inference happens within AWS via Bedrock, no data leaves the client's perimeter.",
@@ -100,7 +134,7 @@
     "status": "live",
     "featured": false,
     "visibility": "promote",
-    "year": "2026",
+    "year": "2025",
     "role": "solo",
     "summary": "Cloud-native AI assistant integrated into lorenzomaiuri.dev. Provides accurate, context-aware information about Lorenzo's work, stack, and availability using multi-agent reasoning, persistent memory, and Gemini orchestration.",
     "description": "The chatbot you're talking to right now. Multi-agent system: a router classifies the intent, then dispatches to one of four specialists (project agent, technical agent, availability agent, contact agent). Streaming SSE responses, structured citations that link to relevant pages of this site, and action triggers that can open the contact modal or navigate to a specific case study.",
@@ -108,7 +142,7 @@
       "Python",
       "FastAPI",
       "LlamaIndex AgentWorkflow",
-      "Gemini 3.5 Flash",
+      "Gemini 3.8 Flash",
       "Firestore",
       "GCP Cloud Run",
       "OpenTelemetry + Phoenix",
@@ -139,10 +173,7 @@
       ".NET",
       "C#"
     ],
-    "metrics": [
-      { "value": "85%", "label": "detection accuracy" },
-      { "value": "90%", "label": "reduction in manual review time" }
-    ],
+    "metrics": [],
     "extra_context": "Production deployment integrated with the existing compliance workflow. The model is retrainable as the data distribution evolves. Notable because it's a real ML system shipping into a regulated industry, not a notebook prototype."
   },
   {
@@ -169,10 +200,7 @@
       "dbt",
       "CI/CD"
     ],
-    "metrics": [
-      { "value": "100%", "label": "Oracle licensing cost reduction" },
-      { "value": "20%", "label": "query performance improvement" }
-    ],
+    "metrics": [],
     "extra_context": "Multi-month engagement. The interesting part wasn't the SQL translation — it was managing dozens of downstream consumers (reports, dashboards, internal tools) and coordinating their cutover without disrupting business operations."
   },
   {
@@ -196,9 +224,7 @@
       "PowerBI",
       "PostgreSQL"
     ],
-    "metrics": [
-      { "value": "70%", "label": "reduction in manual checking time" }
-    ],
+    "metrics": [],
     "extra_context": "Combined data engineering + ML in a single deliverable. The anomaly detection model was intentionally simple (statistical outliers + a few business rules) — over-engineering with deep learning would have been waste."
   },
   {
@@ -221,9 +247,7 @@
       ".NET",
       "C#"
     ],
-    "metrics": [
-      { "value": "20%", "label": "faster processing for critical orders" }
-    ]
+    "metrics": []
   },
   {
     "slug": "histopathologic-cancer-cnn",
@@ -361,8 +385,6 @@
       "Workflow orchestration",
       "ETL"
     ],
-    "metrics": [
-      { "value": "100%", "label": "reduction in middleware-related performance issues" }
-    ]
+    "metrics": []
   }
 ]

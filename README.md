@@ -41,7 +41,7 @@ Each agent has a dedicated system prompt (`prompts/`), its own tool set, and can
 
 | Layer | Technology |
 |---|---|
-| LLM | Gemini 3.5 Flash (`gemini-3.5-flash`) |
+| LLM | Gemini 3.8 Flash (`gemini-3.8-flash`) |
 | Agent framework | LlamaIndex `AgentWorkflow` + `ReActAgent` |
 | API | FastAPI, `StreamingResponse` (SSE) |
 | Session storage | Firestore Native (subcollection schema) |
@@ -123,6 +123,8 @@ data: {"action_type": "open_contact_modal", "payload": {}}
 event: done
 data: {"chatId": "abc123"}
 ```
+
+If there is no answer, an `error` event (`{"message": "..."}`) comes before `done`.
 
 **Citation kinds:** `project` | `case-study` | `certification` | `stack`
 
@@ -288,13 +290,13 @@ gcloud alpha firestore indexes composite create \
   --field-config field-path=embedding,vector-config='{"dimension":"768","flat":"{}"}'
 ```
 
-**Run the ingest pipeline:**
+**Run the ingest pipeline** (only needed by hand for a new environment, the deploy workflow does it every time):
 
 ```bash
 uv run scripts/ingest.py
 ```
 
-This embeds all case study sections and project descriptions via `gemini-embedding-2` and upserts them into Firestore. Re-run whenever `data/case_studies.json` or `data/projects.json` changes.
+This embeds all case study sections and project descriptions via `gemini-embedding-2` and syncs them with Firestore. Only new or changed texts are embedded, and removed ones are deleted.
 
 ---
 
@@ -353,7 +355,7 @@ uv run pre-commit run --all-files
 
 ### `scripts/ingest.py`
 
-Builds Firestore vector collections for semantic search. Reads `data/case_studies.json` and `data/projects.json`, calls `gemini-embedding-2` for each document chunk, and upserts into Firestore `case_study_embeddings` and `project_embeddings` collections.
+Builds Firestore vector collections for semantic search. Reads `data/case_studies.json` and `data/projects.json`, calls `gemini-embedding-2` for each new or changed chunk, and syncs the Firestore `case_study_embeddings` and `project_embeddings` collections.
 
 ```bash
 uv run scripts/ingest.py
@@ -376,7 +378,7 @@ npx openapi-typescript openapi.json -o src/types/api.ts
 
 ## Data files
 
-All tool responses are derived from static JSON/TXT files in `data/`. Updating these files is the primary way to keep the bot's knowledge current — no redeployment needed for content changes, except for semantic search (re-run `scripts/ingest.py` after changing `projects.json` or `case_studies.json`).
+All tool responses are derived from static JSON/TXT files in `data/`. Updating these files is the primary way to keep the bot's knowledge current — they are part of the image, so changes go live with the next deploy, which also syncs the semantic search (`scripts/ingest.py`).
 
 | File | Used by | Contents |
 |---|---|---|
@@ -399,9 +401,8 @@ All tool responses are derived from static JSON/TXT files in `data/`. Updating t
 | `API_KEY` | Yes | — | Bearer token for all authenticated endpoints |
 | `GEMINI_API_KEY` | Yes | — | Google AI Studio or Vertex AI key |
 | `GCP_PROJECT_ID` | Yes | — | GCP project for Firestore |
-| `GEMINI_MODEL` | No | `gemini-3.5-flash` | Gemini model ID |
-| `GEMINI_TEMPERATURE` | No | `0.7` | LLM temperature |
-| `GEMINI_MAX_TOKENS` | No | `2048` | Max output tokens |
+| `GEMINI_MODEL` | No | `gemini-3.8-flash` | Gemini model ID |
+| `GEMINI_FALLBACK_MODEL` | No | `gemini-3.5-flash-lite` | Model used when the main one fails or is overloaded |
 | `CALCOM_USERNAME` | No | — | Cal.com username for booking |
 | `CALCOM_API_KEY` | No | — | Cal.com API key |
 | `CALCOM_EVENT_SLUG` | No | `30min` | Cal.com event type slug |

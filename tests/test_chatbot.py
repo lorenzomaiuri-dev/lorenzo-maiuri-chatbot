@@ -110,9 +110,9 @@ def test_search_projects_by_type():
 def test_get_project_details_found():
     from src.core.tools import get_project_details
 
-    result = get_project_details("dantegpt")
+    result = get_project_details("dante-gpt")
     assert "project" in result
-    assert result["project"]["slug"] == "dantegpt"
+    assert result["project"]["slug"] == "dante-gpt"
     assert "_citations" in result
     assert result["_citations"][0]["kind"] == "project"
 
@@ -160,6 +160,7 @@ def test_get_stack_info_found():
     result = get_stack_info("Python")
     assert result["found"] is True
     assert len(result["categories"]) > 0
+    assert result["categories"][0]["level"] == "core"
     assert "_citations" in result
 
 
@@ -264,6 +265,7 @@ async def test_v2_stream_structure(client: AsyncClient):
     assert event_types[0] == "meta", "First event must be 'meta'"
     assert event_types[-1] == "done", "Last event must be 'done'"
     assert "token" in event_types, "Must have at least one 'token' event"
+    assert "error" not in event_types
     assert chat_id is not None
 
     # Cleanup

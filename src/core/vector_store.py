@@ -11,6 +11,9 @@ from src.core.config import Config
 logger = logging.getLogger(__name__)
 config = Config()
 
+# Must match outputDimensionality in scripts/ingest.py and the Firestore vector indexes.
+EMBEDDING_DIMENSIONS = 768
+
 _firestore_client: Optional[AsyncClient] = None
 
 
@@ -30,8 +33,12 @@ async def embed_text(text: str) -> list[float]:
     async with httpx.AsyncClient(timeout=15.0) as client:
         resp = await client.post(
             url,
-            params={"key": config.gemini_api_key},
-            json={"model": f"models/{model}", "content": {"parts": [{"text": text}]}},
+            headers={"x-goog-api-key": config.gemini_api_key},
+            json={
+                "model": f"models/{model}",
+                "content": {"parts": [{"text": text}]},
+                "outputDimensionality": EMBEDDING_DIMENSIONS,
+            },
         )
         resp.raise_for_status()
     return resp.json()["embedding"]["values"]

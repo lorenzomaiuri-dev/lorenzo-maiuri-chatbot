@@ -1,8 +1,11 @@
 #!/usr/bin/env python3
 """
-Builds Firestore vector collections from case_studies.json and projects.json.
+Syncs the Firestore vector collections with case_studies.json and projects.json.
 
-Prerequisites:
+Runs after every deploy (.github/workflows/deploy.yml). Only new or changed texts are
+embedded, and documents that are no longer in the data are deleted.
+
+Prerequisites, to run it by hand:
   1. Run `terraform apply` (creates the Firestore database)
   2. Create vector indexes (one-time, see below)
   3. Set GEMINI_API_KEY and GCP_PROJECT_ID in .env
@@ -51,30 +54,36 @@ if not GEMINI_API_KEY:
     raise SystemExit("GEMINI_API_KEY is required")
 
 
+EMBEDDING_DIMENSIONS = 768
+MAX_ATTEMPTS = 5
+
+
 def embed_text(text: str) -> list[float]:
     url = f"https://generativelanguage.googleapis.com/v1beta/models/{GEMINI_EMBEDDING_MODEL}:embedContent"
     payload = {
         "model": f"models/{GEMINI_EMBEDDING_MODEL}",
         "content": {"parts": [{"text": text}]},
-        "outputDimensionality": 768,
+        "outputDimensionality": EMBEDDING_DIMENSIONS,
     }
 
-    resp = httpx.post(
-        url,
-        params={"key": GEMINI_API_KEY},
-        json=payload,
-        timeout=15.0,
-    )
+    for attempt in range(1, MAX_ATTEMPTS + 1):
+        resp = httpx.post(
+            url,
+            headers={"x-goog-api-key": GEMINI_API_KEY or ""},
+            json=payload,
+            timeout=15.0,
+        )
+        if attempt == MAX_ATTEMPTS or (resp.status_code != 429 and resp.status_code < 500):
+            break
+        time.sleep(2**attempt * 2)  # 4, 8, 16, 32 seconds
+
     resp.raise_for_status()
     return resp.json()["embedding"]["values"]
 
 
-def ingest_case_studies(db: Client) -> None:
-    collection = db.collection("case_study_embeddings")
-    studies = json.loads((DATA_DIR / "case_studies.json").read_text())
-    count = 0
-
-    for study in studies:
+def case_study_documents() -> dict[str, dict]:
+    documents = {}
+    for study in json.loads((DATA_DIR / "case_studies.json").read_text()):
         slug = study["slug"]
         title = study["title"]
         sections: dict[str, str] = {
@@ -87,56 +96,69 @@ def ingest_case_studies(db: Client) -> None:
             sections[f"decision_{i}"] = decision
 
         for section, text in sections.items():
-            if not text:
-                continue
-            doc_id = f"{slug}__{section}"
-            content = f"{title} — {section}: {text}"
-            embedding = embed_text(content)
-            collection.document(doc_id).set(
-                {
+            if text:
+                documents[f"{slug}__{section}"] = {
                     "slug": slug,
                     "section": section,
                     "title": title,
-                    "content": content,
-                    "embedding": Vector(embedding),
+                    "content": f"{title} — {section}: {text}",
                 }
-            )
-            count += 1
-            time.sleep(0.1)  # stay within free-tier rate limits
-
-    logger.info("case_study_embeddings: %d documents upserted", count)
+    return documents
 
 
-def ingest_projects(db: Client) -> None:
-    collection = db.collection("project_embeddings")
-    projects = json.loads((DATA_DIR / "projects.json").read_text())
-
-    for project in projects:
-        slug = project["slug"]
+def project_documents() -> dict[str, dict]:
+    documents = {}
+    for project in json.loads((DATA_DIR / "projects.json").read_text()):
         tech = ", ".join(project.get("technologies", []))
-        content = f"{project['title']}: {project.get('description', '')} Technologies: {tech}"
-        embedding = embed_text(content)
-        collection.document(slug).set(
-            {
-                "slug": slug,
-                "title": project["title"],
-                "category": project.get("category", ""),
-                "type": project.get("type", ""),
-                "status": project.get("status", ""),
-                "content": content,
-                "embedding": Vector(embedding),
-            }
-        )
-        time.sleep(0.1)
+        documents[project["slug"]] = {
+            "slug": project["slug"],
+            "title": project["title"],
+            "category": project.get("category", ""),
+            "type": project.get("type", ""),
+            "status": project.get("status", ""),
+            "content": f"{project['title']}: {project.get('description', '')} Technologies: {tech}",
+        }
+    return documents
 
-    logger.info("project_embeddings: %d documents upserted", len(projects))
+
+def is_current(stored: dict | None, wanted: dict) -> bool:
+    """True if the stored document has the same fields, embedded with the current settings."""
+    if stored is None or len(stored.get("embedding") or []) != EMBEDDING_DIMENSIONS:
+        return False
+    return {k: v for k, v in stored.items() if k != "embedding"} == wanted
+
+
+def sync_collection(db: Client, name: str, documents: dict[str, dict]) -> None:
+    collection = db.collection(name)
+    stored = {doc.id: doc.to_dict() for doc in collection.stream()}
+    written = 0
+
+    for doc_id, fields in documents.items():
+        wanted = {**fields, "model": GEMINI_EMBEDDING_MODEL}
+        if is_current(stored.get(doc_id), wanted):
+            continue
+        embedding = embed_text(fields["content"])
+        collection.document(doc_id).set({**wanted, "embedding": Vector(embedding)})
+        written += 1
+
+    stale = stored.keys() - documents.keys()
+    for doc_id in stale:
+        collection.document(doc_id).delete()
+
+    logger.info(
+        "%s: %d written, %d unchanged, %d deleted",
+        name,
+        written,
+        len(documents) - written,
+        len(stale),
+    )
 
 
 def main() -> None:
     db = Client(project=GCP_PROJECT_ID or None)
     logger.info("Connected to Firestore project: %s", GCP_PROJECT_ID or "(default ADC)")
-    ingest_case_studies(db)
-    ingest_projects(db)
+    sync_collection(db, "case_study_embeddings", case_study_documents())
+    sync_collection(db, "project_embeddings", project_documents())
     logger.info("Ingest complete.")
 
 

@@ -42,7 +42,7 @@
   },
   "databases": {
     "core": ["PostgreSQL", "Redis", "MongoDB"],
-    "familiar": ["SQL Server", "Oracle", "MySQL", "SQLite", "Firestore", "DynamoDB", "Firebase", "ChromaDB", "Qdrant", "pgvector", "FAISS", "Neo4j"]
+    "familiar": ["SQL Server", "Oracle", "MySQL", "SQLite", "Firestore", "DynamoDB", "Firebase", "Elasticsearch", "ChromaDB", "Qdrant", "pgvector", "FAISS", "Neo4j"]
   },
   "data_engineering": {
     "core": ["Apache Airflow", "ETL pipelines", "Data warehousing", "PostgreSQL optimization", "pandas", "dbt"],
@@ -53,8 +53,8 @@
     "familiar": ["Azure", "Cloudflare", "Vercel", "Heroku", "DigitalOcean"]
   },
   "devops_infra": {
-    "core": ["Docker", "Terraform", "GitHub Actions", "CI/CD"],
-    "familiar": ["Kubernetes", "Ansible", "Jenkins", "Prometheus", "Grafana", "OpenTelemetry", "nginx", "Apache Tomcat", "IIS"]
+    "core": ["Kubernetes", "Argo CD", "Argo Workflows", "Argo Events", "Helm", "Docker", "Terraform", "GitHub Actions", "CI/CD", "OpenTelemetry"],
+    "familiar": ["Ansible", "Jenkins", "Prometheus", "Mimir", "Grafana", "Traefik", "nginx", "Apache Tomcat", "IIS"]
   },
   "frontend": {
     "core": ["React", "Next.js", "Tailwind CSS"],
