@@ -1,12 +1,10 @@
-Lorenzo Maiuri is an independent AI engineer and software consultant based in northern Italy, working with startups and B2B companies across Europe.
+Lorenzo Maiuri is an AI & Platform Engineer based in northern Italy. He builds AI products and the platforms they run on: backends, cloud infrastructure and AI systems, usually all three in the same project.
 
-He builds production-grade AI systems — agentic platforms, conversational interfaces, NLP classifiers, and intelligent automation — that actually run in production, not just in demos. His clients include a publisher with 8M+ monthly readers. His work ranges from cloud-native chatbots for major Italian media outlets to multi-tenant RAG SaaS and document AI for mobile apps.
+Recently he built the shared infrastructure and the processing backend of a digital newspaper platform that runs on Kubernetes in each customer's own AWS or GCP account. He also worked on a news chatbot for a major Italian publisher, a multi-tenant RAG platform and a service that reads expiry dates from photos of documents.
 
-He started writing code at 15, graduated with full marks from a computer science technical school, and spent three years as Software Engineer & ICT Analyst at Pharmaidea, building data, web and machine learning systems before going independent in 2025 to focus entirely on AI consulting. He's also completing an MSc in Artificial Intelligence in parallel with consulting work.
+He started writing code at 15 and graduated with full marks from a computer science technical school. He spent three years at Pharmaidea working on data, web platforms and machine learning, then went independent in 2025. He has a degree in mathematics and computer science and is doing a master's in Artificial Intelligence.
 
-His positioning is engineer first, consultant by necessity. The interesting work happens at the boundary between what a model can do and what the business actually needs — production-grade systems with monitoring, fallbacks, and clear operational boundaries, not notebook demos.
-
-His core stack is Python, TypeScript, LlamaIndex/LangChain, AWS, PostgreSQL & Redis — everything else as needed. He works deeply with LLM orchestration, RAG architectures, vector search, fine-tuning, and modern agentic frameworks.
+From time to time he teaches: so far a course on AWS development and one on React and Claude.
 
 When not shipping AI systems, he does theater, reads classical and postmodern literature, draws, and trains at the gym. The variety helps — good systems thinking rarely comes from staring at the same screen all day.
 

@@ -19,9 +19,9 @@ def search_projects(
 ) -> dict:
     """
     Searches Lorenzo's projects with optional filters.
-    - category: one of 'ai-agents', 'nlp', 'data-engineering', 'web', 'mobile', 'computer-vision', 'mlops'
+    - category: one of 'platform', 'ai-agents', 'nlp', 'data-engineering', 'web', 'mobile', 'computer-vision', 'mlops'
     - stack: any technology name (e.g. 'Python', 'FastAPI', 'LlamaIndex')
-    - status: 'completed' or 'active'
+    - status: 'active', 'live' or 'delivered'
     - type: 'personal' or 'professional'
     Returns a list of matching projects.
     """
@@ -228,22 +228,30 @@ def get_core_stack() -> dict:
             "AI Agents",
             "LLMs",
         ],
-        "backend": ["FastAPI", "Flask", "ASP.NET Core"],
-        "cloud": ["GCP", "AWS"],
+        "backend": ["FastAPI", "Node.js", "ASP.NET Core"],
+        "cloud": ["AWS", "GCP"],
         "databases": ["PostgreSQL", "MongoDB", "ChromaDB", "Redis"],
-        "devops": ["Docker", "Kubernetes", "GitHub Actions", "OpenTelemetry"],
+        "devops": [
+            "Kubernetes",
+            "Argo CD / Workflows / Events",
+            "Terraform",
+            "Helm",
+            "Docker",
+            "GitHub Actions",
+            "OpenTelemetry",
+        ],
         "data_engineering": ["Apache Airflow", "Pandas", "ETL pipelines"],
         "focus_areas": [
-            "LLM application development",
-            "Multi-agent systems",
-            "MLOps",
+            "AI systems (agents, RAG)",
+            "Backend engineering",
+            "Platform engineering and DevOps",
             "Data engineering",
         ],
     }
     citations = [
         {"kind": "stack", "slug": "python", "label": "Python"},
         {"kind": "stack", "slug": "llamaindex", "label": "LlamaIndex"},
-        {"kind": "stack", "slug": "fastapi", "label": "FastAPI"},
+        {"kind": "stack", "slug": "kubernetes", "label": "Kubernetes"},
     ]
     logger.info("get_core_stack called")
     return {"core_stack": core, "_citations": citations}
