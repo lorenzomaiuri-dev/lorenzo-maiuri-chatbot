@@ -24,6 +24,9 @@ v1_router = APIRouter()
 v2_router = APIRouter()
 
 
+NO_ANSWER_MESSAGE = "LorenzoBot can't answer right now. Please try again later."
+
+
 # ── helpers ───────────────────────────────────────────────────────────────────
 
 
@@ -121,7 +124,7 @@ async def stats_v1(request: Request):
 async def stream_chat_v2(request_data: ChatStreamRequest, request: Request):
     """
     Streaming chat endpoint. Returns Server-Sent Events.
-    Events: meta | thinking | handoff | tool_call | tool_result | citation | action | token | done
+    Events: meta | thinking | handoff | tool_call | tool_result | citation | action | token | error | done
     """
     from src.core.agent_orchestrator import get_main_agent_workflow
 
@@ -242,7 +245,10 @@ async def stream_chat_v2(request_data: ChatStreamRequest, request: Request):
             logger.error(f"Streaming error for {chat_id}: {e}", exc_info=True)
 
         final_text = "".join(response_parts)
-        if final_text:
+        if not final_text:
+            logger.error(f"No answer for {chat_id}, last agent: {current_agent}")
+            yield _sse("error", {"message": NO_ANSWER_MESSAGE})
+        else:
             await service.save_message(chat_id, "assistant", final_text, agent=current_agent)
 
         yield _sse("done", {"chatId": chat_id})

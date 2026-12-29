@@ -265,6 +265,7 @@ async def test_v2_stream_structure(client: AsyncClient):
     assert event_types[0] == "meta", "First event must be 'meta'"
     assert event_types[-1] == "done", "Last event must be 'done'"
     assert "token" in event_types, "Must have at least one 'token' event"
+    assert "error" not in event_types
     assert chat_id is not None
 
     # Cleanup

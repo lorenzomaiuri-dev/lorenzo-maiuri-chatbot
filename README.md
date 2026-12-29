@@ -124,6 +124,8 @@ event: done
 data: {"chatId": "abc123"}
 ```
 
+If there is no answer, an `error` event (`{"message": "..."}`) comes before `done`.
+
 **Citation kinds:** `project` | `case-study` | `certification` | `stack`
 
 **Action types:** `open_contact_modal` | `scroll_to` | `show_projects`
