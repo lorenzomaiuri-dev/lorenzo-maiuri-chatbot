@@ -288,13 +288,13 @@ gcloud alpha firestore indexes composite create \
   --field-config field-path=embedding,vector-config='{"dimension":"768","flat":"{}"}'
 ```
 
-**Run the ingest pipeline:**
+**Run the ingest pipeline** (only needed by hand for a new environment, the deploy workflow does it every time):
 
 ```bash
 uv run scripts/ingest.py
 ```
 
-This embeds all case study sections and project descriptions via `gemini-embedding-2` and upserts them into Firestore. Re-run whenever `data/case_studies.json` or `data/projects.json` changes.
+This embeds all case study sections and project descriptions via `gemini-embedding-2` and syncs them with Firestore. Only new or changed texts are embedded, and removed ones are deleted.
 
 ---
 
@@ -353,7 +353,7 @@ uv run pre-commit run --all-files
 
 ### `scripts/ingest.py`
 
-Builds Firestore vector collections for semantic search. Reads `data/case_studies.json` and `data/projects.json`, calls `gemini-embedding-2` for each document chunk, and upserts into Firestore `case_study_embeddings` and `project_embeddings` collections.
+Builds Firestore vector collections for semantic search. Reads `data/case_studies.json` and `data/projects.json`, calls `gemini-embedding-2` for each new or changed chunk, and syncs the Firestore `case_study_embeddings` and `project_embeddings` collections.
 
 ```bash
 uv run scripts/ingest.py
@@ -376,7 +376,7 @@ npx openapi-typescript openapi.json -o src/types/api.ts
 
 ## Data files
 
-All tool responses are derived from static JSON/TXT files in `data/`. Updating these files is the primary way to keep the bot's knowledge current — no redeployment needed for content changes, except for semantic search (re-run `scripts/ingest.py` after changing `projects.json` or `case_studies.json`).
+All tool responses are derived from static JSON/TXT files in `data/`. Updating these files is the primary way to keep the bot's knowledge current — they are part of the image, so changes go live with the next deploy, which also syncs the semantic search (`scripts/ingest.py`).
 
 | File | Used by | Contents |
 |---|---|---|

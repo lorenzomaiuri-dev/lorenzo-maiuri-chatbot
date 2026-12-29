@@ -33,7 +33,7 @@ async def embed_text(text: str) -> list[float]:
     async with httpx.AsyncClient(timeout=15.0) as client:
         resp = await client.post(
             url,
-            params={"key": config.gemini_api_key},
+            headers={"x-goog-api-key": config.gemini_api_key},
             json={
                 "model": f"models/{model}",
                 "content": {"parts": [{"text": text}]},
