@@ -30,19 +30,24 @@ from src.utils.utils import load_prompt
 logger = logging.getLogger(__name__)
 config = Config()
 
+LLM_TIMEOUT_SECONDS = 25  # one call; the website gives up after 30 seconds of silence
+WORKFLOW_TIMEOUT_SECONDS = 90  # the whole answer
+
 
 def _llm() -> GoogleGenAI:
     # Disable AFC so LlamaIndex's ReAct loop manages tool-calling iterations.
     # AFC's default limit of 10 remote calls gets exhausted on complex multi-agent queries.
-    _no_afc = genai_types.GenerateContentConfig(
-        automatic_function_calling=genai_types.AutomaticFunctionCallingConfig(disable=True)
+    # Low thinking keeps the chat fast. Gemini 3 ignores the temperature, so it isn't set.
+    generation_config = genai_types.GenerateContentConfig(
+        automatic_function_calling=genai_types.AutomaticFunctionCallingConfig(disable=True),
+        thinking_config=genai_types.ThinkingConfig(thinking_level=genai_types.ThinkingLevel.LOW),
     )
     return GoogleGenAI(
         api_key=config.gemini_api_key,
         model=f"models/{config.gemini_model}",
-        temperature=config.temperature,
-        max_tokens=config.max_tokens,
-        generation_config=_no_afc,
+        max_retries=1,
+        http_options=genai_types.HttpOptions(timeout=LLM_TIMEOUT_SECONDS * 1000),
+        generation_config=generation_config,
     )
 
 
@@ -118,6 +123,7 @@ def get_main_agent_workflow() -> AgentWorkflow:
     workflow = AgentWorkflow(
         agents=[router, project, technical, availability, contact],
         root_agent="router_agent",
+        timeout=WORKFLOW_TIMEOUT_SECONDS,
     )
     logger.info("Multi-agent AgentWorkflow initialized (router + 4 specialists)")
     return workflow

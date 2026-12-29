@@ -13,8 +13,6 @@ class Config:
 
         self.gemini_model = os.getenv("GEMINI_MODEL", "gemini-3.8-flash")
         self.gemini_embedding_model = os.getenv("GEMINI_EMBEDDING_MODEL", "gemini-embedding-2")
-        self.temperature = float(os.getenv("GEMINI_TEMPERATURE", "0.7"))
-        self.max_tokens = int(os.getenv("GEMINI_MAX_TOKENS", "2048"))
         self.max_memory_messages = int(os.getenv("MAX_MEMORY_MESSAGES", "20"))
 
         self.rate_limit_requests = int(os.getenv("RATE_LIMIT_REQUESTS", "30"))
